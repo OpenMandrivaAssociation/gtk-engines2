@@ -69,6 +69,9 @@ Pkgconfig file for %{name}
 
 %build
 export CC=gcc
+# Ancient libtool scripts run during autoreconf leave SED empty, so the
+# shared-library check executes "-e" and then refuses to install the modules.
+export SED=/usr/bin/sed
 %configure \
 	--enable-lua \
 	--with-system-lua \
