@@ -24,6 +24,7 @@ Source7:	bluecurve-gtk-themes-%{bluecurve_version}.tar.bz2
 Patch0:		gtk-engines-2.20.2_glib2.32.patch
 Patch1:		gtk-engines-automake-1.13.patch
 Patch2:		gtk-engines2-2.20.2-lua5.2.patch
+Patch3:		gtk-engines2-2.20.2-lua5.5.patch
 
 BuildRequires:	autoconf
 BuildRequires:	automake

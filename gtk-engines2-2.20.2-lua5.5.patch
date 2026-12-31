@@ -1,0 +1,94 @@
+--- gtk-engines-2.20.2/engines/lua/src/lua_style.c
++++ gtk-engines-2.20.2/engines/lua/src/lua_style.c
+@@ -34,6 +34,7 @@
+ 
+ #include "lua_utils.h"
+ #include "misc_utils.h"
++#include "draw_lib.h"
+ 
+ /* #define DEBUG 1 */
+ 
+@@ -75,7 +76,7 @@
+ 		break;
+ 	}
+ 	
+-	g_printf ("Warning: Unknown state: %d\n", state);
++	g_print ("Warning: Unknown state: %d\n", state);
+ 	return NULL;
+ }
+ 
+@@ -142,8 +143,8 @@
+ lua_style_draw (LuaStyle *style, GtkWidget *widget, GtkStateType state_type,
+                 gchar *name, gint width, gint height)
+ {
+-	g_return_if_fail (style);
+-	g_return_if_fail (style->L);
++	g_return_val_if_fail (style, FALSE);
++	g_return_val_if_fail (style->L, FALSE);
+ 
+ 	lua_style_push_widget_params (style, widget, state_type);
+ 
+@@ -160,7 +161,7 @@
+     
+     if (lua_pcall (style->L, 2, 1, 0))
+     {
+-    	g_printf ("%s failed: %s\n", g_strconcat ("draw_", name), lua_tostring (style->L, -1));
++    	g_print ("%s failed: %s\n", g_strconcat ("draw_", name), lua_tostring (style->L, -1));
+     	return FALSE;
+     }
+     
+@@ -175,7 +176,7 @@
+ 	gchar *state;
+ 	int i;
+ 
+-	g_return_if_fail (style);
++	g_return_val_if_fail (style, NULL);
+ 	
+ 	L = luaL_newstate ();
+ 	luaopen_base (L);
+@@ -185,12 +186,12 @@
+ 	themepath = misc_utils_locate_theme_path (style->theme);
+ 	if (!themepath)
+ 	{
+-		g_printf ("Warning: Failed to locate Lua script for '%s'\n", style->theme);
++		g_print ("Warning: Failed to locate Lua script for '%s'\n", style->theme);
+ 		return L;
+ 	}
+ 	
+ 	if (luaL_loadfile (L, themepath))
+-		g_printf ("%s\n", lua_tostring(L, -1));
++		g_print ("%s\n", lua_tostring(L, -1));
+ 	g_free (themepath);
+ 
+ 	/* create global color table */
+@@ -233,8 +234,8 @@
+ lua_style_prepare_cairo (LuaStyle *style, GdkWindow *window, GdkRectangle *area, gint x, gint y)
+ {
+ 	cairo_t *cr;
+-	g_return_if_fail (style);
+-	g_return_if_fail (style->L);
++	g_return_val_if_fail (style, NULL);
++	g_return_val_if_fail (style->L, NULL);
+ 	
+ 	cr = gdk_cairo_create (window);
+ 	cairo_set_source_rgb (cr, 0, 0, 0);
+@@ -511,7 +512,7 @@
+ 	
+ 	if (!processed)
+ 	{
+-		//g_printf ("DRAW BOX: Unrecognized detail string: %s\n", detail);
++		//g_print ("DRAW BOX: Unrecognized detail string: %s\n", detail);
+ 		lua_style_close_cairo (lua_style);
+ 		GTK_STYLE_CLASS (lua_style_parent_class)->draw_box (style, window, state_type, shadow_type, area,
+ 		                        widget, detail, x, y, width, height);
+--- gtk-engines-2.20.2/engines/lua/src/lua_utils.c
++++ gtk-engines-2.20.2/engines/lua/src/lua_utils.c
+@@ -27,7 +27,7 @@
+ {
+ 	void *res;
+ 	
+-	g_return_if_fail (L);
++	g_return_val_if_fail (L, NULL);
+ 	
+ 	lua_getfield (L, LUA_REGISTRYINDEX, name);
+ 	if (!lua_isuserdata (L, -1))
