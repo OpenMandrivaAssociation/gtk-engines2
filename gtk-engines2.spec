@@ -69,9 +69,6 @@ Pkgconfig file for %{name}
 
 %build
 export CC=gcc
-# Ancient libtool scripts run during autoreconf leave SED empty, so the
-# shared-library check executes "-e" and then refuses to install the modules.
-export SED=/usr/bin/sed
 %configure \
 	--enable-lua \
 	--with-system-lua \
@@ -85,13 +82,14 @@ aclocal
 autoconf
 autoreconf -fi
 %configure
-%make
+# slibtoolize leaves ./libtool as a stub. Drive the real builder.
+%make LIBTOOL=slibtool-shared
 cd ..
 
 cd gtk-flat-theme-2.0/
 autoreconf -fi
 %configure
-%make libflat_la_LIBADD="-lgtk-x11-2.0 -lgdk-x11-2.0 -lgobject-2.0 -lglib-2.0"
+%make LIBTOOL=slibtool-shared libflat_la_LIBADD="-lgtk-x11-2.0 -lgdk-x11-2.0 -lgobject-2.0 -lglib-2.0"
 cd ..
 
 cd bluecurve-gtk-themes-%{bluecurve_version}/
@@ -103,11 +101,11 @@ cd ..
 %makeinstall_std
 
 cd gtk-engines-cleanice-%{cleanice_version}/
-%makeinstall_std
+%makeinstall_std LIBTOOL=slibtool-shared
 cd ..
 
 cd gtk-flat-theme-2.0/
-%makeinstall_std libflat_la_LIBADD="-lgtk-x11-2.0 -lgdk-x11-2.0 -lgobject-2.0 -lglib-2.0"
+%makeinstall_std LIBTOOL=slibtool-shared libflat_la_LIBADD="-lgtk-x11-2.0 -lgdk-x11-2.0 -lgobject-2.0 -lglib-2.0"
 cd ..
 
 cd bluecurve-gtk-themes-%{bluecurve_version}/
